@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: grievance
+  datasource:
+    url: jdbc:mysql://localhost:3306/grievance_db
+    username: root
+    password:  ${DB_PASSWORD}
+  jpa:
+   hibernate:
+    ddl-auto: update
+   show-sql: true
+jwt:
+  secret:  ${JWT_SECRET}
+  expiration: 86400000
