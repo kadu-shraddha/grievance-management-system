@@ -27,7 +27,7 @@ Built with **Java 17, Spring Boot, Spring Security (JWT), Spring Data JPA and My
 | API docs | springdoc-openapi (Swagger UI) |
 | Testing | JUnit 5, Mockito |
 | Build | Maven (wrapper included) |
-
+| Containers | Docker, Docker Compose |
 ## Architecture
 
 The code follows a layered structure. A request flows like this:
@@ -238,6 +238,37 @@ Log in again afterwards. The role is stored inside the JWT, so an old token keep
 
 In Swagger UI, click **Authorize** and paste the token (without the `Bearer ` prefix).
 
+### Run with Docker
+
+This starts the app and a MySQL container together, so Java and MySQL do not need to be installed.
+
+1. Copy `.env.example` to `.env` and set your own values (`JWT_SECRET` must be at least 32 characters):
+
+```
+DB_PASSWORD=your-password
+JWT_SECRET=a-long-random-secret-of-at-least-32-characters
+```
+
+2. Build and start:
+
+```bash
+docker compose up --build
+```
+
+3. Open Swagger UI at `http://localhost:8080/swagger-ui.html`.
+
+The Docker database starts empty. Register a user through the API, then promote it to admin:
+
+```bash
+docker exec -it grievance-db mysql -uroot -p grievance_db
+```
+
+```sql
+UPDATE users SET role = 'ADMIN' WHERE id = 1;
+```
+
+MySQL is also exposed on host port `3307` for tools like MySQL Workbench. Stop with `docker compose down` (add `-v` to delete the data).
+
 ## Running the tests
 
 ```bash
@@ -269,8 +300,7 @@ The unit tests use JUnit 5 and Mockito to check that:
 - `ddl-auto: update` is convenient for development. A migration tool such as Flyway should be used for production.
 - Complaint lists can trigger extra queries from lazy loading; fetch joins or entity graphs would optimize them.
 - Category names are not yet unique, and the access check is duplicated in the history and comments services.
-- Email notifications, Docker packaging and cloud deployment are not done yet.
-
+- Email notifications and cloud deployment are not done yet.
 ## Author
 
 **Shraddha**, Java backend developer.
